@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roket Durumu</title>
+<style>
+  :root { --iyi: #2ecc71; --kotu: #e74c3c; --bg: #0b0f1a; --kart: #141b2d; --yazi: #e8ecf4; --soluk: #8a94a8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--yazi); font-family: system-ui, sans-serif; }
+  header { padding: 18px 24px; border-bottom: 1px solid #222b40; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { margin: 0; font-size: 1.3rem; letter-spacing: 2px; }
+  #ozet { font-weight: 600; padding: 6px 14px; border-radius: 20px; }
+  main { display: grid; grid-template-columns: 320px 1fr; gap: 24px; padding: 24px; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+  .roket { background: var(--kart); border-radius: 14px; padding: 16px; display: flex; justify-content: center; }
+  svg { width: 100%; max-width: 260px; height: auto; }
+  .nokta { cursor: pointer; stroke: #000; stroke-width: 2; }
+  .nokta.kotu { animation: yanip 1s infinite; }
+  @keyframes yanip { 50% { opacity: .35; } }
+  .liste { display: grid; gap: 12px; align-content: start; }
+  .parca {
+    background: var(--kart); border-radius: 12px; padding: 14px 16px; display: grid;
+    grid-template-columns: 14px 1fr auto; gap: 12px; align-items: center; border-left: 4px solid transparent;
+  }
+  .parca.secili { outline: 2px solid #4a6cf7; }
+  .parca.iyi { border-left-color: var(--iyi); }
+  .parca.kotu { border-left-color: var(--kotu); }
+  .lamba { width: 14px; height: 14px; border-radius: 50%; }
+  .ad { font-weight: 600; }
+  .mesaj { color: var(--soluk); font-size: .9rem; margin-top: 2px; }
+  .etiket { font-size: .8rem; font-weight: 700; padding: 4px 10px; border-radius: 12px; color: #000; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🚀 ROKET DURUMU</h1>
+  <span id="ozet"></span>
+</header>
+<main>
+  <div class="roket">
+    <svg viewBox="0 0 200 420">
+      <!-- gövde -->
+      <path d="M100 10 C140 60 150 110 150 160 L150 330 L50 330 L50 160 C50 110 60 60 100 10 Z" fill="#cfd6e4" stroke="#7d879c" stroke-width="3"/>
+      <!-- pencere -->
+      <circle cx="100" cy="120" r="18" fill="#22314f" stroke="#7d879c" stroke-width="3"/>
+      <!-- kanatlar -->
+      <path d="M50 260 L15 340 L50 330 Z" fill="#c0392b"/>
+      <path d="M150 260 L185 340 L150 330 Z" fill="#c0392b"/>
+      <path d="M92 270 L100 350 L108 270 Z" fill="#a93226"/>
+      <!-- motor ağzı -->
+      <path d="M70 330 L130 330 L120 355 L80 355 Z" fill="#555e70"/>
+      <path d="M85 358 Q100 410 115 358 Z" fill="#f39c12" opacity=".85"/>
+      <g id="noktalar"></g>
+    </svg>
+  </div>
+  <div class="liste" id="liste"></div>
+</main>
+
+<script>
+  // ===== PARÇALAR =====
+  // durum: 'iyi' veya 'kotu'   |   mesaj: ekranda görünecek açıklama
+  // x, y: roket resmindeki yeri
+  const PARCALAR = [
+    { ad: 'Kamera',       durum: 'iyi',  mesaj: 'Görüntü geliyor',         x: 100, y: 120 },
+    { ad: 'Isıtıcı',      durum: 'iyi',  mesaj: 'Sıcaklık normal',         x: 100, y: 200 },
+    { ad: 'Servo Motor 1', durum: 'iyi',  mesaj: 'Hareket normal',          x: 40,  y: 300 },
+    { ad: 'Servo Motor 2', durum: 'iyi',  mesaj: 'Hareket normal',          x: 160, y: 300 },
+    { ad: 'Servo Motor 3', durum: 'kotu', mesaj: 'Hata: motor cevap vermiyor', x: 100, y: 310 },
+  ];
+  // ====================
+
+  const liste = document.getElementById('liste');
+  const noktalar = document.getElementById('noktalar');
+  const ozet = document.getElementById('ozet');
+  const renk = d => d === 'iyi' ? 'var(--iyi)' : 'var(--kotu)';
+
+  function sec(i) {
+    document.querySelectorAll('.parca').forEach((el, j) => el.classList.toggle('secili', i === j));
+    liste.children[i].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  PARCALAR.forEach((p, i) => {
+    const kart = document.createElement('div');
+    kart.className = 'parca ' + p.durum;
+    kart.innerHTML = `
+      <span class="lamba" style="background:${renk(p.durum)}"></span>
+      <div><div class="ad">${p.ad}</div><div class="mesaj">${p.mesaj}</div></div>
+      <span class="etiket" style="background:${renk(p.durum)}">${p.durum === 'iyi' ? 'İYİ' : 'BOZUK'}</span>`;
+    kart.onclick = () => sec(i);
+    liste.appendChild(kart);
+
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 9);
+    c.setAttribute('class', 'nokta ' + p.durum);
+    c.setAttribute('fill', p.durum === 'iyi' ? '#2ecc71' : '#e74c3c');
+    c.innerHTML = `<title>${p.ad}: ${p.mesaj}</title>`;
+    c.onclick = () => sec(i);
+    noktalar.appendChild(c);
+  });
+
+  const bozuk = PARCALAR.filter(p => p.durum !== 'iyi').length;
+  ozet.textContent = bozuk ? `⚠ ${bozuk} parça bozuk` : '✓ Her şey yolunda';
+  ozet.style.background = bozuk ? 'var(--kotu)' : 'var(--iyi)';
+  ozet.style.color = '#000';
+</script>
+</body>
+</html>

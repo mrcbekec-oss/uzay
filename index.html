@@ -15,6 +15,10 @@
     position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
     color: #fff; font-size: 2rem; letter-spacing: 4px; z-index: 10; text-align: center;
   }
+  #roketBtn {
+    position: fixed; right: 16px; bottom: 16px; z-index: 20; padding: 10px 16px;
+    border-radius: 20px; border: 1px solid #fff6; background: #0008; color: #fff; cursor: pointer;
+  }
   /* Videolar arasında kısa glitch geçişi */
   .glitch { animation: glitch .5s steps(2) both; }
   @keyframes glitch {
@@ -29,6 +33,7 @@
 </head>
 <body>
   <div id="geri"></div>
+  <button id="roketBtn" onclick="window.open('roket.html', 'roket', 'width=900,height=650')">🚀 Roket durumu</button>
   <video id="v1" src="20261213-0706-33.2522818.mp4" muted playsinline preload="auto"></video>
   <video id="v2" src="20261213-0707-45.2400715.mp4" muted playsinline preload="auto"></video>
   <video id="v3" src="20261213-0717-33.9362938.mp4" muted playsinline preload="auto"></video>
